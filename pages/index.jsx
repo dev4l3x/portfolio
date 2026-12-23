@@ -1,9 +1,31 @@
+import { useEffect, useRef } from "react";
 import Network from "../components/Network";
 import Head from "next/head";
 import data from "../resources/data.yml";
 import styles from "./index.module.css";
 
 const email = "asiglesias478@gmail.com";
+
+function TypedName() {
+  const first = "Alex";
+  const last = "Sánchez";
+
+  function letters(word, start) {
+    return Array.from(word, (letter, index) => (
+      <span key={index} style={{ "--step": start + index }}>{letter}</span>
+    ));
+  }
+
+  return (
+    <h1 aria-label={first + " " + last}>
+      <span aria-hidden="true" className={styles.typing}>
+        {letters(first, 0)}<br />
+        {letters(last, first.length)}
+        <span className={styles.cursor} style={{ "--step": first.length + last.length }}>_</span>
+      </span>
+    </h1>
+  );
+}
 
 function Arrow() {
   return (
@@ -14,8 +36,23 @@ function Arrow() {
 }
 
 export default function HomePage({ experience, projects, skills }) {
+  const page = useRef(null);
+
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add(styles.revealed);
+        observer.unobserve(entry.target);
+      }
+    });
+    page.current.querySelectorAll("section, footer").forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className={styles.page} id="top">
+    <div ref={page} className={styles.page} id="top">
       <Head>
         <title>Alex Sánchez Iglesias — Software Engineer</title>
         <meta name="description" content="Backend engineering, projects and experience of Alex Sánchez Iglesias." />
@@ -31,8 +68,8 @@ export default function HomePage({ experience, projects, skills }) {
       <main>
         <div className={styles.hero}>
           <div>
-            <small><i /> Backend engineer</small>
-            <h1>Alex<br />Sánchez<span>_</span></h1>
+            <small><i /> AI-assisted software engineer</small>
+            <TypedName />
             <p>I build backend systems, from a book notes API to high-traffic services for Zara.</p>
             <a className={styles.button} href="#projects">View projects ↓</a>
             <a className={styles.github} href="https://github.com/dev4l3x">GitHub <Arrow /></a>
