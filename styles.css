@@ -2,9 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: dark;
+}
+
 body {
-  background: #f7f6ef;
-  color: #20201d;
+  background: #111110;
+  color: #f6f4ee;
   font-family: "Helvetica Neue", Arial, sans-serif;
 }
 

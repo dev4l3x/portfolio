@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import Head from "next/head";
 import data from "../resources/data.yml";
 import styles from "./index.module.css";
@@ -13,8 +14,37 @@ function Arrow() {
 }
 
 function Sculpture() {
+  const art = useRef(null);
+
+  useEffect(() => {
+    const element = art.current;
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+
+    function followPointer(event) {
+      if (event.pointerType !== "mouse" || !motion.matches) return;
+      const x = event.clientX / window.innerWidth - 0.5;
+      const y = event.clientY / window.innerHeight - 0.5;
+      element.style.setProperty("--pitch", `${-32 * y}deg`);
+      element.style.setProperty("--yaw", `${40 * x}deg`);
+    }
+
+    function reset() {
+      element.style.removeProperty("--pitch");
+      element.style.removeProperty("--yaw");
+    }
+
+    window.addEventListener("pointermove", followPointer);
+    document.documentElement.addEventListener("pointerleave", reset);
+    window.addEventListener("blur", reset);
+    return () => {
+      window.removeEventListener("pointermove", followPointer);
+      document.documentElement.removeEventListener("pointerleave", reset);
+      window.removeEventListener("blur", reset);
+    };
+  }, []);
+
   return (
-    <svg className={styles.art} viewBox="-250 -250 500 500" aria-hidden="true"
+    <svg ref={art} className={styles.art} viewBox="-250 -250 500 500" aria-hidden="true"
       fill="none" stroke="currentColor" strokeWidth="1.6">
       <g transform="rotate(-32)">
         {Array.from({ length: 92 }, (_, i) => {
