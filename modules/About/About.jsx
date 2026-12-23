@@ -1,12 +1,6 @@
-import { Image } from "next/image";
-import styles from "./About.module.css";
-import useResponsive, { SIZES } from "../../hooks/responsiveHook";
-
 const About = () => {
-  const width = useResponsive();
-
   return (
-    <section className="alternative-section grid grid-cols-1 sm:grid-rows-2 lg:grid-rows-1 lg:grid-cols-2 gap-10">
+    <section className="alternative-section">
       <div>
         <h1 className="title">about('me')</h1>
         <p className="text-justify text-gray-500 mt-10">
@@ -33,11 +27,6 @@ const About = () => {
           in mind that there is always something new to learn or build.
         </p>
       </div>
-      {width >= SIZES.SM && (
-        <div className="self-center justify-self-center">
-          <img src="/server.jpg" className={styles["server-image"]} alt="" />
-        </div>
-      )}
     </section>
   );
 };

@@ -1,21 +1,7 @@
-import Image from "next/image";
-import me from "../../resources/me-fade.png";
-import useResponsive, { SIZES } from "../../hooks/responsiveHook";
-import styles from "./Home.module.css";
-
 const Home = ({ className }) => {
-  const component_classes = " grid grid-cols-2";
-
-  const width = useResponsive();
-
   return (
-    <section className={className + component_classes}>
-      {width > SIZES.SM && (
-        <div className="justify-self-center">
-          <img src="/me-fade.png" alt="" className={styles["image"]} />
-        </div>
-      )}
-      <div className="col-span-2 sm:col-span-1 justify-self-center sm:justify-self-start p-10 pt-0 sm:pt-10 max-w-lg">
+    <section className={className}>
+      <div className="p-10 pt-0 sm:pt-10 max-w-lg">
         <h1 className="text-2xl sm:text-3xl">
           Hey there! Welcome to my web.
           <br />
