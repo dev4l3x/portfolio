@@ -25,7 +25,7 @@
   font-weight: 800;
   letter-spacing: -.04em;
 }
-.logo span, .page h1 span, .page h2 span, .art {
+.logo span, .cursor, .page h2 span, .art {
   color: var(--accent);
 }
 .hero {
@@ -199,3 +199,67 @@
   .page summary span { grid-row: 2; grid-column: 1 / -1; }
 }
 .arrow { display: inline-block; vertical-align: middle; }
+
+/* Each character holds its space while the cursor advances. */
+.typing { white-space: nowrap; }
+.hero small { font-size: clamp(10px, 2.8vw, 13px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .typing > span {
+    --beat: 115ms;
+    --delay: calc(var(--step) * var(--beat));
+    position: relative;
+  }
+
+  .typing > span:not(.cursor) {
+    animation: type var(--beat) step-end var(--delay) backwards;
+  }
+
+  .typing > span:not(.cursor)::before {
+    content: "_";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    opacity: 0;
+    animation: caret var(--beat) step-end var(--delay);
+  }
+
+  .typing > .cursor {
+    animation: blink 1s step-end var(--delay) infinite;
+    opacity: 0;
+  }
+
+  .hero small, .hero p, .hero a, .scope, .page .revealed,
+  .page details[open] p {
+    animation: enter 500ms ease-out backwards;
+  }
+  .hero p { animation-delay: 180ms; }
+  .hero a { animation-delay: 300ms; }
+  .hero .github { animation-delay: 380ms; }
+  .page details[open] p { animation-duration: 240ms; }
+
+  .page a, .page summary, .arrow {
+    transition: color 180ms, background-color 180ms, border-color 180ms, transform 220ms;
+  }
+  .project:is(:hover, :focus-visible), .button:is(:hover, :focus-visible) {
+    transform: translateY(-3px);
+  }
+  .page a:is(:hover, :focus-visible) .arrow { transform: translate(2px, -2px); }
+}
+
+@keyframes type {
+  from { color: transparent; }
+  to { color: inherit; }
+}
+@keyframes caret {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@keyframes enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
