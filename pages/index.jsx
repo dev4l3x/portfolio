@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 import Head from "next/head";
 import data from "../resources/data.yml";
 import styles from "./index.module.css";
@@ -13,50 +13,83 @@ function Arrow() {
   );
 }
 
-function Sculpture() {
-  const art = useRef(null);
+// Project evenly spaced points on a sphere. Depth controls brightness and size.
+const nodes = Array.from({ length: 154 }, (_, id) => {
+  const z = 1 - (2 * id + 1) / 154;
+  const radius = 218 * Math.sqrt(1 - z * z);
+  const angle = id * Math.PI * (3 - Math.sqrt(5));
+  return {
+    id,
+    x: Math.round(radius * Math.cos(angle)),
+    y: Math.round(radius * Math.sin(angle)),
+    z,
+    hub: id % 9 === 0,
+  };
+});
 
-  useEffect(() => {
-    const element = art.current;
-    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+const links = nodes.flatMap(a =>
+  nodes.slice(a.id + 1).filter(b => {
+    const distance = Math.hypot(a.x - b.x, a.y - b.y, 218 * (a.z - b.z));
+    return distance < 78 || (a.hub && b.hub && distance < 260);
+  }).map(b => ({ a, b }))
+);
 
-    function followPointer(event) {
-      if (event.pointerType !== "mouse" || !motion.matches) return;
-      const x = event.clientX / window.innerWidth - 0.5;
-      const y = event.clientY / window.innerHeight - 0.5;
-      element.style.setProperty("--pitch", `${-32 * y}deg`);
-      element.style.setProperty("--yaw", `${40 * x}deg`);
+function Network() {
+  const [active, setActive] = useState(null);
+
+  function highlight(event) {
+    const svg = event.currentTarget;
+    const point = new DOMPoint(event.clientX, event.clientY)
+      .matrixTransform(svg.getScreenCTM().inverse());
+    let closest = null;
+    let distance = 48;
+    for (const node of nodes) {
+      const d = Math.hypot(node.x - point.x, node.y - point.y);
+      if (d < distance) {
+        closest = node;
+        distance = d;
+      }
     }
+    setActive(closest);
+  }
 
-    function reset() {
-      element.style.removeProperty("--pitch");
-      element.style.removeProperty("--yaw");
-    }
-
-    window.addEventListener("pointermove", followPointer);
-    document.documentElement.addEventListener("pointerleave", reset);
-    window.addEventListener("blur", reset);
-    return () => {
-      window.removeEventListener("pointermove", followPointer);
-      document.documentElement.removeEventListener("pointerleave", reset);
-      window.removeEventListener("blur", reset);
-    };
-  }, []);
+  const neighbors = new Set();
+  for (const { a, b } of links) {
+    if (a === active) neighbors.add(b);
+    if (b === active) neighbors.add(a);
+  }
 
   return (
-    <svg ref={art} className={styles.art} viewBox="-250 -250 500 500" aria-hidden="true"
-      fill="none" stroke="currentColor" strokeWidth="1.6">
-      <g transform="rotate(-32)">
-        {Array.from({ length: 92 }, (_, i) => {
-          const t = (i * Math.PI * 2) / 92;
-          const x = 138 * Math.cos(t);
-          const y = 98 * Math.sin(t);
+    <svg className={styles.art} viewBox="-250 -250 500 500" aria-hidden="true"
+      onPointerMove={highlight} onPointerDown={highlight}
+      onPointerLeave={() => setActive(null)} onPointerCancel={() => setActive(null)}>
+      <defs>
+        <radialGradient id="halo">
+          <stop stopColor="currentColor" stopOpacity=".6" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <g stroke="currentColor">
+        {links.map(({ a, b }) => {
+          const lit = a === active || b === active;
           return (
-            <ellipse key={i} cx={x} cy={y} rx="91" ry="49"
-              transform={`rotate(${i * 360 / 92 + 35 * Math.sin(3 * t)} ${x} ${y})`} />
+            <line key={a.id + "-" + b.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y}
+              strokeWidth={lit ? 2 : 1}
+              opacity={lit ? 1 : .3 + .1 * (a.z + b.z)} />
           );
         })}
       </g>
+      {nodes.map(node => {
+        const lit = node === active || neighbors.has(node);
+        return (
+          <g key={node.id} transform={`translate(${node.x} ${node.y})`}>
+            {(lit || node.hub) && <circle r={lit ? 26 : 17} fill="url(#halo)" />}
+            <circle r={node.hub ? 4 : 2.4 + node.z}
+              fill={lit ? "white" : "currentColor"} opacity={lit ? 1 : .75 + .25 * node.z} />
+            {node === active && <circle r="10" stroke="white" fill="none" />}
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -84,7 +117,7 @@ export default function HomePage({ experience, projects, skills }) {
             <p>I build backend systems, from a book notes API to high-traffic services for Zara.</p>
             <a className={styles.button} href="#projects">Explore my work ↓</a>
           </div>
-          <Sculpture />
+          <Network />
         </div>
         <section id="projects">
           <h2><small>01 /</small> Selected projects</h2>

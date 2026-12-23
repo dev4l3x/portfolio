@@ -14,7 +14,7 @@ body {
 
 ::selection {
   color: white;
-  background: #ad3300;
+  background: #164da8;
 }
 
 @media (prefers-reduced-motion: no-preference) {
