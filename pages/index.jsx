@@ -1,87 +1,105 @@
-import "./index.module.css";
-import React, { useEffect, useRef } from "react";
-import Navbar from "../components/NavBar/Navbar";
-import Home from "../modules/Home/Home";
-import About from "../modules/About/About";
-import Experience from "../modules/Experience/Experience";
-import Skills from "../modules/Skills/Skills";
-import Projects from "../modules/Projects/Projects";
-import Contact from "../modules/Contact/Contact";
-import file from "../resources/data.yml";
-import { Helmet } from "react-helmet";
+import Network from "../components/Network";
+import Head from "next/head";
+import data from "../resources/data.yml";
+import styles from "./index.module.css";
 
-function HomePage({ experience, projects, skills }) {
-  const menu_actions = {
-    experience: () => {
-      const el = document.getElementById("experience");
-      _scrollTo(el);
-    },
-    skills: () => {
-      const el = document.getElementById("skill");
-      _scrollTo(el);
-    },
-    projects: () => {
-      const el = document.getElementById("projects");
-      _scrollTo(el);
-    },
-    linkedin: () => {
-      window.open(
-        "https://es.linkedin.com/in/alex-s%C3%A1nchez-iglesias-56a19b195",
-        "_blank"
-      );
-    },
-  };
+const email = "asiglesias478@gmail.com";
 
-  function _scrollTo(element) {
-    element.scrollIntoView();
-  }
-
-  function handleNavigationClicked(nav_selected) {
-    const action = menu_actions[nav_selected];
-    action();
-  }
-
+function Arrow() {
   return (
-    <React.Fragment>
-      <Helmet>
-        <title>Alex Sánchez Iglesias</title>
-        <link rel="shortcut icon" type="image/png" href="/favicon.ico"></link>
-      </Helmet>
-      <Navbar onClick={handleNavigationClicked} />
-      <Home className="mt-1 sm:mt-10" />
-      <About />
-      <Experience id="experience" experiences={experience} />
-      <Skills id="skill" skills={skills} />
-      <Projects id="projects" projects={projects} />
-      <Contact />
-    </React.Fragment>
+    <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 20 20" className={styles.arrow}>
+      <path d="M4 16 16 4M5 4h11v11" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
   );
 }
 
-export async function getStaticProps() {
-  // we can read files syncronous because this gets executed at build time
+export default function HomePage({ experience, projects, skills }) {
+  return (
+    <div className={styles.page} id="top">
+      <Head>
+        <title>Alex Sánchez Iglesias — Software Engineer</title>
+        <meta name="description" content="Backend engineering, projects and experience of Alex Sánchez Iglesias." />
+      </Head>
+      <header>
+        <a href="#top" aria-label="Alex Sánchez Iglesias" className={styles.logo}><span>&gt;_</span> dev4l3x</a>
+        <nav aria-label="Portfolio">
+          <a href="#projects">projects</a>
+          <a href="#experience">experience</a>
+          <a href="#contact">contact</a>
+        </nav>
+      </header>
+      <main>
+        <div className={styles.hero}>
+          <div>
+            <small><i /> Backend engineer</small>
+            <h1>Alex<br />Sánchez<span>_</span></h1>
+            <p>I build backend systems, from a book notes API to high-traffic services for Zara.</p>
+            <a className={styles.button} href="#projects">View projects ↓</a>
+            <a className={styles.github} href="https://github.com/dev4l3x">GitHub <Arrow /></a>
+          </div>
+          <div className={styles.scope}>
+            <Network className={styles.art} />
+            <span aria-hidden="true">FIG. 01 // NETWORK</span>
+          </div>
+        </div>
+        <section id="projects">
+          <h2><small>01 //</small> Projects</h2>
+          <div className={styles.repositories}>
+          {projects.map(project => (
+            <a className={styles.project} href={project.url} key={project.url}>
+              <h3>{project.title}</h3>
+              <div>
+                <p>{project.description}</p>
+                <ul>{project.techs.map(tech => <li key={tech}>{tech}</li>)}</ul>
+              </div>
+              <b aria-hidden="true"><Arrow /></b>
+            </a>
+          ))}
+          </div>
+        </section>
+        <section id="experience">
+          <h2><small>02 //</small> Experience</h2>
+          {experience.map(job => (
+            <details key={job.place}>
+              <summary>
+                <strong>{job.place}</strong>
+                <span>{job.title}</span>
+                <time>{job.year}</time>
+              </summary>
+              <p>{job.description}</p>
+            </details>
+          ))}
+        </section>
+        <section id="skill">
+          <h2><small>03 //</small> Skills</h2>
+          {skills.map(group => (
+            <div className={styles.group} key={group.title}>
+              <small>{group.title}</small>
+              <ul>{group.techs.map(tech => <li key={tech}>{tech}</li>)}</ul>
+            </div>
+          ))}
+        </section>
+      </main>
+      <footer id="contact">
+        <h2>Get in touch<span>.</span></h2>
+        <a href={`mailto:${email}`}>{email} <Arrow /></a>
+        <nav aria-label="Contact">
+          <a href="https://github.com/dev4l3x">GitHub <Arrow /></a>
+          <a href="https://es.linkedin.com/in/alex-s%C3%A1nchez-iglesias-56a19b195">LinkedIn <Arrow /></a>
+          <a href="tel:+34722273009">Phone <Arrow /></a>
+          <a href="#top">Top ↑</a>
+        </nav>
+      </footer>
+    </div>
+  );
+}
 
-  const projects = file.projects;
-  projects.forEach((project) => {
-    project.techs = project.techs.map((tech) => {
-      const skill_info = file.skills.find((skill) =>
-        skill.techs.includes(tech)
-      );
-      const color = (skill_info && skill_info.color) || "#FFF2AC";
-      return {
-        color: color,
-        name: tech,
-      };
-    });
-  });
-
+export function getStaticProps() {
   return {
     props: {
-      experience: file.experience,
-      skills: file.skills,
-      projects,
+      projects: [...data.projects].reverse(),
+      experience: [...data.experience].reverse(),
+      skills: data.skills,
     },
   };
 }
-
-export default HomePage;

@@ -1,24 +1,19 @@
 experience:
   - title: "Bachelor's degree - Computer Science"
     place: "University of Vigo"
-    description: "Degree in computer science where I was able to learn a lot of things and improve my technical skills, it also helped me a lot with my soft skills. During this period I was able to learn about data structures, algorithms, AI, security, servers as well as web technologies and frameworks that gave me the freedom to start to explore deeper these subjects.
-    One of the most valuable lessons that I've learned is to always keep learning."
+    description: "I studied computer science at the University of Vigo, covering algorithms, data structures, networks and artificial intelligence."
     year: 2016
   - title: "Fullstack Developer"
     place: "BALIDEA"
-    description: "This was my first professional experience. There I was able to use all the knowledge that I've been
-    learning and practicing in my side projects.
-    During this period I started to work developing mobile applications with Xamarin Forms and C# for a private company. After that, I worked with web technologies using frameworks like MVC.NET and EntityFramework for the backend and knockout.js, react.js, and Durandal for the frontend parts. After a couple of big projects with these technologies, I switched to the Java stack. With that switch I started working with well-knowledged java technologies like Java EE and Spring."
+    description: "I started with mobile apps in C# and Xamarin, moved to web applications with .NET and React, then built Java services with Spring."
     year: 2019
   - title: "Backend Engineer"
     place: "Bizaway"
-    description: "In this company, I develop backend applications where the ability to be scalable is critical. I can play with new technologies like Redis, elastic search, MongoDB, express, apollo graphql, and so on...
-     I was working mostly with node.js, express.js, and apollo graphql as well as testing frameworks like jest."
+    description: "I worked on scalable Node.js services with Express and Apollo GraphQL, using Redis, Elasticsearch and MongoDB. I wrote tests with Jest."
     year: 2021
   - title: "Backend Engineer"
     place: "Inditex"
-    description: "Working in a high traffic microservice for Zara. I'm working with Java technologies like Spring Boot as well as many others like NoSQL databases. High focusing on writting quality code using DDD, best practices
-    and design patterns."
+    description: "I worked on a high-traffic microservice for Zara using Java, Spring Boot and NoSQL databases. I used domain-driven design to keep business rules separate from infrastructure."
     year: 2021
 skills:
   - title: "FRONTEND"
@@ -61,8 +56,8 @@ skills:
       - "jest"
     color: "#D1ACFF"
 projects:
-  - title: "Portfolio (this website)"
-    description: "A next.js based project to showcase my skills, experience and projects in one place."
+  - title: "Portfolio"
+    description: "The site you’re browsing. Next.js turns a single YAML file into a static portfolio at build time."
     url: "https://github.com/dev4l3x/portfolio"
     techs:
       - "react.js"
@@ -70,9 +65,7 @@ projects:
       - "tailwind"
       - "continuous deployment"
   - title: "Booknotes"
-    description: "An API that allows you to register notes about books you're reading. The app uses the domain driven design convention and a hexagonal architecture.
-    In order to connect the controllers with the domain services for the hexagonal architecture I've used the CQRS (Command Query Responsibility Segregation) pattern. The api 
-    is implemented using express.js framwork along with mongodb for data persistence."
+    description: "An API for saving notes as you read. It separates commands from queries and keeps the core logic independent of Express and MongoDB."
     url: "https://github.com/dev4l3x/BookNotes"
     techs:
       - "express"
